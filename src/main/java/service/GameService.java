@@ -15,7 +15,7 @@ public class GameService {
         CellAction result = processShot(targetRow, targetCol, targetBoard);
 
         TurnAction turn = new TurnAction(curPlayer.getUsername(), targetCol, targetRow, result.name(), LocalDateTime.now());
-        gameState.getMoveHistory().add(turn);
+        //gameState.addMove(turn);
         if(result == CellAction.MISS) {
             gameState.switchPlayer();
             return false;

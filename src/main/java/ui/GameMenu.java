@@ -15,14 +15,25 @@ public class GameMenu {
     private final Scanner input = new Scanner(System.in);
     private final GameService gameService = new GameService();
     private final PlacementService placementService = new PlacementService();
-    public void initializeGame(Player myPlayer, Player enemyPlayer) {
+    public void initializeGame(Player myPlayer, Player enemyPlayer, String mode) {
 
-        boolean isRunning = true;
-        printBoard(myPlayer.getCheckerboard(),enemyPlayer.getCheckerboard(),myPlayer.getUsername(),enemyPlayer.getUsername());
-        setupBoard(myPlayer, enemyPlayer);
-        while(isRunning) {
+        if(mode.equals("1")) {
+            placementService.placeShipsAuto(enemyPlayer.getCheckerboard());
+            printBoard(myPlayer.getCheckerboard(),enemyPlayer.getCheckerboard(),myPlayer.getUsername(),enemyPlayer.getUsername());
+            setupBoard(myPlayer, enemyPlayer);
+            GameState state = GameState.builder()
+                    .player1(myPlayer)
+                    .player2(enemyPlayer)
+                    .curPlayer(myPlayer)
+                    .build();
+            startSingleMode(state);
 
+        } else if(mode.equals("2")) {
+
+        } else {
+            System.out.println("Invalid input");
         }
+
     }
 
     private void setupBoard(Player myPlayer, Player enemyPlayer){
@@ -73,7 +84,44 @@ public class GameMenu {
             }
     }
 
-    public int[] parseCoordinates(String input) {
+    public void startSingleMode(GameState state) {
+        Player myPlayer = state.getPlayer1();
+        Player enemyPlayer = state.getPlayer2();
+        Player curPlayer = state.getCurPlayer();
+        while (!state.isGameOver()) {
+            clearConsole();
+            printBoard(myPlayer.getCheckerboard(), enemyPlayer.getCheckerboard(), myPlayer.getUsername(), enemyPlayer.getUsername());
+            System.out.println("Введите координаты атаки формата: БУКВА ЧИСЛО (A 1)");
+            if(curPlayer.getType() == PlayerType.HUMAN) {
+                String cmd = input.nextLine().trim().toUpperCase();
+                int[] coords = parseCoordinates(cmd);
+                if(coords == null) {
+                    System.out.println("Неккоректные координаты!");
+                    System.out.println("\n[Нажмите ENTER для продолжения...]");
+                    input.nextLine();
+                    continue;
+                }
+                boolean playAgain = gameService.processMove(state, coords[0], coords[1], curPlayer);
+                if(!playAgain) {
+                    System.out.println("\n[Нажмите ENTER для продолжения...]");
+                    input.nextLine();
+                    continue;
+                }
+            } else {
+                System.out.println("Играет бот...");
+                try{
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    public void startMultiplayerMode() {
+    }
+
+    private int[] parseCoordinates(String input) {
         String[] parts = input.split("\\s+");
         if (parts.length >= 2) {
             int col = parts[0].charAt(0) - 'A'; // A=0, B=1 ... P=15
@@ -85,7 +133,7 @@ public class GameMenu {
         return null; // Ошибка парсинга
     }
 
-    public Direction parseDirection(String input) {
+    private Direction parseDirection(String input) {
         String[] parts = input.split("\\s+");
         if (parts.length >= 3) {
             if (parts[2].equals("H") || parts[2].equals("Г")) return Direction.HORIZONTAL;

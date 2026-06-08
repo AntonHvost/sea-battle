@@ -22,7 +22,7 @@ public class MainMenu {
         switch (choice) {
             case "1":
                 enemyPlayer =  new Player("BOT", PlayerType.BOT, new Checkerboard());
-                gameMenu.initializeGame(myPlayer,enemyPlayer);
+                gameMenu.initializeGame(myPlayer, enemyPlayer, choice);
 
         }
     }
