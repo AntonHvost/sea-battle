@@ -2,24 +2,28 @@ package ui;
 
 import config.GameConstant;
 import model.Checkerboard;
+import model.Direction;
 import model.Player;
 import service.GameService;
 import model.CellAction;
+import service.PlacementService;
 
 import java.util.Scanner;
 
 public class GameMenu {
+    private final Scanner input = new Scanner(System.in);
+    private final GameService gameService = new GameService();
+    private final PlacementService placementService = new PlacementService();
     public void initializeGame(Player myPlayer, Player enemyPlayer) {
-        final GameService gameService = new GameService();
-        final Checkerboard checkerboard = new Checkerboard();
-        final Scanner input = new Scanner(System.in);
 
         boolean isRunning = true;
-
+        printBoard(myPlayer.getCheckerboard(),enemyPlayer.getCheckerboard(),myPlayer.getUsername(),enemyPlayer.getUsername());
+        try {
+            setupBoard(myPlayer, enemyPlayer);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
         while(isRunning) {
-            printBoard(myPlayer.getCheckerboard(),enemyPlayer.getCheckerboard(),myPlayer.getUsername(),enemyPlayer.getUsername());
-            System.out.println("Введите команду:");
-
         }
     }
 
@@ -30,8 +34,8 @@ public class GameMenu {
 
         String colHeader = "A B C D E F G H I J K L M N O P";
 
-        System.out.println(colHeader + "       " + colHeader);
-        System.out.println("-".repeat(19) + "   |   " + "-".repeat(39));
+        System.out.println("   " + colHeader + "       " + colHeader);
+        System.out.println(" ".repeat(2) + "-".repeat(32) + "   |   " + "-".repeat(39));
 
         for (int row = 0; row < GameConstant.BOARD_SIZE; row++) {
             String myRow = boardFormater(row, myBoard, true);
@@ -49,7 +53,7 @@ public class GameMenu {
         StringBuilder sb = new StringBuilder();
         for (int col = 0; col < GameConstant.BOARD_SIZE; col++) {
             CellAction state = board.getCell(rowIndex, col);
-            sb.append(getSymbol(state, showShips));
+            sb.append(getSymbol(state, showShips) + " ");
         }
         return sb.toString().trim();
     }
@@ -67,6 +71,62 @@ public class GameMenu {
             default:
                 return "?";
         }
+    }
+
+    private void setupBoard(Player myPlayer, Player enemyPlayer) throws InterruptedException {
+        System.out.println("Выберите режим расстановки:\n" +
+                "1. Ручная расстановка;" +
+                "2. Автоматическая расстановка.");
+        String choice = input.nextLine();
+        switch (choice) {
+            case "1":
+                System.out.println("Введите команду формата: БУКВА ЧИСЛО НАПРАВЛЕНИЕ (А 1 H)");
+                for (var entry : GameConstant.INITIAL_SHIP_COUNT.entrySet()) {
+                    for (int i = 0; i < entry.getValue(); i++) {
+                        boolean placed = false;
+                        while (!placed) {
+                            clearConsole();
+                            System.out.println(entry.getKey());
+                            printBoard(myPlayer.getCheckerboard(), enemyPlayer.getCheckerboard(), myPlayer.getUsername(), enemyPlayer.getUsername());
+                            System.out.printf("Разместите корабль длиной %d (осталось %d): ", GameConstant.INITIAL_SHIP_SIZE.get(entry.getKey()), entry.getValue() - i);
+                            String cmd  = input.nextLine().trim().toUpperCase();
+                            int[] coords = parseCoordinates(cmd);
+                            Direction dir = parseDirection(cmd);
+                            if (coords != null && dir != null) {
+                                if (placementService.placeShipManual(myPlayer.getCheckerboard(), coords[0], coords[1], GameConstant.INITIAL_SHIP_SIZE.get(entry.getKey()), dir)) {
+                                    placed = true;
+                                } else {
+                                    System.out.println("Ошибка: некорректная позиция или пересечение!");
+                                    Thread.sleep(1000);
+                                }
+                            } else {
+                                System.out.println("Ошибка формата ввода!");
+                            }
+                        }
+                    }
+                }
+        }
+    }
+
+    public int[] parseCoordinates(String input) {
+        String[] parts = input.split("\\s+");
+        if (parts.length >= 2) {
+            int col = parts[0].charAt(0) - 'A'; // A=0, B=1 ... P=15
+            int row = Integer.parseInt(parts[1]) - 1; // 1=0, 2=1 ... 16=15
+            if (row >= 0 && row < 16 && col >= 0 && col < 16) {
+                return new int[]{row, col};
+            }
+        }
+        return null; // Ошибка парсинга
+    }
+
+    public Direction parseDirection(String input) {
+        String[] parts = input.split("\\s+");
+        if (parts.length >= 3) {
+            if (parts[2].equals("H") || parts[2].equals("Г")) return Direction.HORIZONTAL;
+            if (parts[2].equals("V") || parts[2].equals("В")) return Direction.VERTICAL;
+        }
+        return null;
     }
 
     private static void clearConsole() {

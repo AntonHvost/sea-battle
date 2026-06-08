@@ -23,6 +23,10 @@ public class Checkerboard {
         }
     }
 
+    public void addShip(Ship ship) {
+        this.ships.add(ship);
+    }
+
     public CellAction getCell(int row, int col) {
         return board[row][col];
     }

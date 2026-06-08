@@ -1,9 +1,6 @@
 package model;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.List;
 
@@ -16,6 +13,14 @@ public class Ship {
     private Integer startRow;
     private Integer startCol;
     private Integer hitScore = 0;
+
+
+    public Ship(Integer size, Direction direction, Integer startRow, Integer startCol) {
+        this.size = size;
+        this.direction = direction;
+        this.startRow = startRow;
+        this.startCol = startCol;
+    }
 
     public boolean isSunk() {
         return hitScore >= size;
