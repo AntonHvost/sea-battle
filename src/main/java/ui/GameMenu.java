@@ -1,13 +1,11 @@
 package ui;
 
 import config.GameConstant;
-import model.Checkerboard;
-import model.Direction;
-import model.Player;
+import model.*;
 import service.GameService;
-import model.CellAction;
 import service.PlacementService;
 
+import java.util.Map;
 import java.util.Scanner;
 
 public class GameMenu {
@@ -18,12 +16,9 @@ public class GameMenu {
 
         boolean isRunning = true;
         printBoard(myPlayer.getCheckerboard(),enemyPlayer.getCheckerboard(),myPlayer.getUsername(),enemyPlayer.getUsername());
-        try {
-            setupBoard(myPlayer, enemyPlayer);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+        setupBoard(myPlayer, enemyPlayer);
         while(isRunning) {
+
         }
     }
 
@@ -73,7 +68,7 @@ public class GameMenu {
         }
     }
 
-    private void setupBoard(Player myPlayer, Player enemyPlayer) throws InterruptedException {
+    private void setupBoard(Player myPlayer, Player enemyPlayer){
         System.out.println("Выберите режим расстановки:\n" +
                 "1. Ручная расстановка;" +
                 "2. Автоматическая расстановка.");
@@ -81,31 +76,39 @@ public class GameMenu {
         switch (choice) {
             case "1":
                 System.out.println("Введите команду формата: БУКВА ЧИСЛО НАПРАВЛЕНИЕ (А 1 H)");
-                for (var entry : GameConstant.INITIAL_SHIP_COUNT.entrySet()) {
-                    for (int i = 0; i < entry.getValue(); i++) {
-                        boolean placed = false;
-                        while (!placed) {
-                            clearConsole();
-                            System.out.println(entry.getKey());
-                            printBoard(myPlayer.getCheckerboard(), enemyPlayer.getCheckerboard(), myPlayer.getUsername(), enemyPlayer.getUsername());
-                            System.out.printf("Разместите корабль длиной %d (осталось %d): ", GameConstant.INITIAL_SHIP_SIZE.get(entry.getKey()), entry.getValue() - i);
-                            String cmd  = input.nextLine().trim().toUpperCase();
-                            int[] coords = parseCoordinates(cmd);
-                            Direction dir = parseDirection(cmd);
-                            if (coords != null && dir != null) {
-                                if (placementService.placeShipManual(myPlayer.getCheckerboard(), coords[0], coords[1], GameConstant.INITIAL_SHIP_SIZE.get(entry.getKey()), dir)) {
-                                    placed = true;
-                                } else {
-                                    System.out.println("Ошибка: некорректная позиция или пересечение!");
-                                    Thread.sleep(1000);
+                GameConstant.INITIAL_SHIP_COUNT.entrySet().stream()
+                        .sorted(Map.Entry.<ShipType, Integer>comparingByKey().reversed())
+                        .forEach(entry -> {
+                            int shipSize = GameConstant.INITIAL_SHIP_SIZE.get(entry.getKey());
+                            int shipCount = entry.getValue();
+                            for (int i = 0; i < entry.getValue(); i++) {
+                                boolean placed = false;
+                                while (!placed) {
+                                    clearConsole();
+                                    printBoard(myPlayer.getCheckerboard(), enemyPlayer.getCheckerboard(), myPlayer.getUsername(), enemyPlayer.getUsername());
+                                    System.out.printf("Разместите корабль длиной %d (осталось %d): ", shipSize, entry.getValue() - i);
+                                    String cmd  = input.nextLine().trim().toUpperCase();
+                                    int[] coords = parseCoordinates(cmd);
+                                    Direction dir = parseDirection(cmd);
+                                    try {
+                                        if (coords != null && dir != null) {
+                                            if (placementService.placeShipManual(myPlayer.getCheckerboard(), coords[0], coords[1], shipSize, dir)) {
+                                                placed = true;
+                                            } else {
+                                                System.out.println("Ошибка: некорректная позиция или пересечение!");
+                                                Thread.sleep(1000);
+                                            }
+                                        } else {
+                                            System.out.println("Ошибка формата ввода!");
+                                        }
+                                    } catch (InterruptedException e) {
+                                        e.printStackTrace();
+                                    }
+
                                 }
-                            } else {
-                                System.out.println("Ошибка формата ввода!");
                             }
-                        }
-                    }
-                }
-        }
+                        });
+            }
     }
 
     public int[] parseCoordinates(String input) {
