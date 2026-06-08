@@ -8,6 +8,9 @@ import service.PlacementService;
 import java.util.Map;
 import java.util.Scanner;
 
+import static util.RenderGameUtil.clearConsole;
+import static util.RenderGameUtil.printBoard;
+
 public class GameMenu {
     private final Scanner input = new Scanner(System.in);
     private final GameService gameService = new GameService();
@@ -19,52 +22,6 @@ public class GameMenu {
         setupBoard(myPlayer, enemyPlayer);
         while(isRunning) {
 
-        }
-    }
-
-    private void printBoard(Checkerboard myBoard, Checkerboard enemyBoard, String myNickname, String enemyNickname) {
-        System.out.println("================================================================================");
-        System.out.printf("  %-25s vs  %-25s%n", myNickname, enemyNickname);
-        System.out.println("================================================================================");
-
-        String colHeader = "A B C D E F G H I J K L M N O P";
-
-        System.out.println("   " + colHeader + "       " + colHeader);
-        System.out.println(" ".repeat(2) + "-".repeat(32) + "   |   " + "-".repeat(39));
-
-        for (int row = 0; row < GameConstant.BOARD_SIZE; row++) {
-            String myRow = boardFormater(row, myBoard, true);
-            String rowEnemy = boardFormater(row, enemyBoard, false);
-
-            String rowNumber = String.format("%2d", row + 1);
-            System.out.printf("%s %s   |   %s %s%n", rowNumber, myRow, rowNumber, rowEnemy);
-        }
-        System.out.println("================================================================================");
-        System.out.println(" Легенд:  ~ Вода   ■ Корабль   • Мимо   ✖ Попадание/Убит");
-        System.out.println("================================================================================");
-    }
-
-    private String boardFormater(int rowIndex, Checkerboard board, boolean showShips) {
-        StringBuilder sb = new StringBuilder();
-        for (int col = 0; col < GameConstant.BOARD_SIZE; col++) {
-            CellAction state = board.getCell(rowIndex, col);
-            sb.append(getSymbol(state, showShips) + " ");
-        }
-        return sb.toString().trim();
-    }
-
-    private String getSymbol(CellAction state, boolean showShips) {
-        switch (state) {
-            case EMPTY:
-                return GameConstant.SYMBOL_WATER;
-            case HIT:
-                return GameConstant.SYMBOL_HIT;
-            case MISS:
-                return GameConstant.SYMBOL_MISS;
-            case SHIP:
-                return showShips ? GameConstant.SYMBOL_SHIP : GameConstant.SYMBOL_WATER;
-            default:
-                return "?";
         }
     }
 
@@ -92,7 +49,7 @@ public class GameMenu {
                                     Direction dir = parseDirection(cmd);
                                     try {
                                         if (coords != null && dir != null) {
-                                            if (placementService.placeShipManual(myPlayer.getCheckerboard(), coords[0], coords[1], shipSize, dir)) {
+                                            if (placementService.placeShipsManual(myPlayer.getCheckerboard(), coords[0], coords[1], shipSize, dir)) {
                                                 placed = true;
                                             } else {
                                                 System.out.println("Ошибка: некорректная позиция или пересечение!");
@@ -108,6 +65,11 @@ public class GameMenu {
                                 }
                             }
                         });
+                case "2":
+                    placementService.placeShipsAuto(myPlayer.getCheckerboard());
+                    clearConsole();
+                    System.out.println("ABOBA");
+                    printBoard(myPlayer.getCheckerboard(), enemyPlayer.getCheckerboard(), myPlayer.getUsername(), enemyPlayer.getUsername());
             }
     }
 
@@ -130,18 +92,5 @@ public class GameMenu {
             if (parts[2].equals("V") || parts[2].equals("В")) return Direction.VERTICAL;
         }
         return null;
-    }
-
-    private static void clearConsole() {
-        try {
-            if(System.getProperty("os.name").contains("Windows")) {
-                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
-            } else {
-                System.out.println("\033[H\033[2J");
-                System.out.flush();
-            }
-        } catch (Exception e) {
-            for (int i = 0; i < 20; i++) System.out.println();
-        }
     }
 }

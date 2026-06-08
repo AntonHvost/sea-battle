@@ -1,26 +1,53 @@
 package service;
 
 import config.GameConstant;
-import model.CellAction;
-import model.Checkerboard;
-import model.Direction;
-import model.Ship;
+import model.*;
 
+import java.util.Map;
 import java.util.Random;
+
+import static util.RenderGameUtil.clearConsole;
+import static util.RenderGameUtil.printBoard;
 
 public class PlacementService {
     private final Random random = new Random();
 
-    public boolean placeShipManual(Checkerboard board, Integer row, Integer col, Integer size, Direction dir) {
+    public boolean placeShipsManual(Checkerboard board, Integer row, Integer col, Integer size, Direction dir) {
         if(isPlacedShip(row,col,size,dir,board)) {
             Ship ship = new Ship(size, dir, row, col);
-            placeShip(board,ship,row,col,size,dir);
+            placeShip(board,ship,dir);
             return true;
         }
         return false;
     }
 
-    private void placeShip(Checkerboard board, Ship ship, Integer row, Integer col, Integer size, Direction dir) {
+    public void placeShipsAuto(Checkerboard board) {
+        GameConstant.INITIAL_SHIP_COUNT.entrySet().stream()
+                .sorted(Map.Entry.<ShipType, Integer>comparingByKey().reversed())
+                .forEach(entry -> {
+                    int shipSize = GameConstant.INITIAL_SHIP_SIZE.get(entry.getKey());
+                    int shipCount = entry.getValue();
+                    for (int i = 0; i < shipCount; i++) {
+                        boolean placed = false;
+                        int attempts = 0;
+                        while (!placed && attempts < 1000) {
+                            int row = random.nextInt(GameConstant.BOARD_SIZE);
+                            int col = random.nextInt(GameConstant.BOARD_SIZE);
+                            Direction dir = random.nextBoolean() ? Direction.VERTICAL : Direction.HORIZONTAL;
+                            if(isPlacedShip(row,col,shipSize,dir,board)) {
+                                placeShip(board, new Ship(shipSize, dir,row,col),dir);
+                                placed = true;
+                            }
+                            attempts++;
+                        }
+                        if (!placed) {
+                            throw new RuntimeException("Не удалось разместить корабль размера " + shipSize + ". Попробуйте очистить поле.");
+                        }
+                    }
+                });
+    }
+
+    private void placeShip(Checkerboard board, Ship ship, Direction dir) {
         Integer endRow = dir == Direction.VERTICAL ? ship.getStartRow() + ship.getSize() - 1 : ship.getStartRow();
         Integer endCol = dir == Direction.HORIZONTAL ? ship.getStartCol() + ship.getSize() - 1 : ship.getStartCol();
 
