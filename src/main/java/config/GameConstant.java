@@ -1,0 +1,29 @@
+package config;
+
+import model.ShipType;
+
+import java.util.Map;
+
+public class GameConstant {
+    public static final Integer BOARD_SIZE = 16;
+    public static final String SYMBOL_WATER = "~";
+    public static final String SYMBOL_SHIP  = "■"; // Видно только на своем поле
+    public static final String SYMBOL_MISS  = "•"; // Точка (Requirement: "мимо" является точкой)
+    public static final String SYMBOL_HIT   = "✖"; // Крест (Requirement: "ранил"/"убил" — крестом)
+    public static final Map<ShipType, Integer> INITIAL_SHIP_SIZE = Map.of(
+            ShipType.SIX_CELL, 6,
+            ShipType.FIVE_CELL, 5,
+            ShipType.FOUR_CELL, 4,
+            ShipType.THREE_CELL, 3,
+            ShipType.TWO_CELL, 2,
+            ShipType.ONE_CELL, 1
+    );
+    public static final Map<ShipType, Integer> INITIAL_SHIP_COUNT = Map.of(
+            ShipType.SIX_CELL, 1,
+            ShipType.FIVE_CELL, 2,
+            ShipType.FOUR_CELL, 3,
+            ShipType.THREE_CELL, 4,
+            ShipType.TWO_CELL, 5,
+            ShipType.ONE_CELL, 6
+    );
+}
