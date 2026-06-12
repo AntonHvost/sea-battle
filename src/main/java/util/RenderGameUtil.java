@@ -4,6 +4,8 @@ import config.GameConstant;
 import model.CellAction;
 import model.Checkerboard;
 
+import java.util.Scanner;
+
 public class RenderGameUtil {
     public static void clearConsole() {
         try {
@@ -18,49 +20,16 @@ public class RenderGameUtil {
         }
     }
 
-    public static void printBoard(Checkerboard myBoard, Checkerboard enemyBoard, String myNickname, String enemyNickname) {
-        System.out.println("================================================================================");
-        System.out.printf("  %-25s vs  %-25s%n", myNickname, enemyNickname);
-        System.out.println("================================================================================");
-
-        String colHeader = "A B C D E F G H I J K L M N O P";
-
-        System.out.println("   " + colHeader + "       " + colHeader);
-        System.out.println(" ".repeat(2) + "-".repeat(32) + "   |   " + "-".repeat(39));
-
-        for (int row = 0; row < GameConstant.BOARD_SIZE; row++) {
-            String myRow = boardFormater(row, myBoard, true);
-            String rowEnemy = boardFormater(row, enemyBoard, false);
-
-            String rowNumber = String.format("%2d", row + 1);
-            System.out.printf("%s %s   |   %s %s%n", rowNumber, myRow, rowNumber, rowEnemy);
+    public static void waitBeforeContinue() {
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
-        System.out.println("================================================================================");
-        System.out.println(" Легенд:  ~ Вода   ■ Корабль   • Мимо   ✖ Попадание/Убит");
-        System.out.println("================================================================================");
     }
 
-    private static String boardFormater(int rowIndex, Checkerboard board, boolean showShips) {
-        StringBuilder sb = new StringBuilder();
-        for (int col = 0; col < GameConstant.BOARD_SIZE; col++) {
-            CellAction state = board.getCell(rowIndex, col);
-            sb.append(getSymbol(state, showShips) + " ");
-        }
-        return sb.toString().trim();
-    }
-
-    private static String getSymbol(CellAction state, boolean showShips) {
-        switch (state) {
-            case EMPTY:
-                return GameConstant.SYMBOL_WATER;
-            case HIT:
-                return GameConstant.SYMBOL_HIT;
-            case MISS:
-                return GameConstant.SYMBOL_MISS;
-            case SHIP:
-                return showShips ? GameConstant.SYMBOL_SHIP : GameConstant.SYMBOL_WATER;
-            default:
-                return "?";
-        }
+    public static void waitForEnter(Scanner input) {
+        System.out.println("\n[Нажмите ENTER для продолжения...]");
+        input.nextLine();
     }
 }

@@ -22,6 +22,7 @@ public class GameState {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
 
+    @Builder.Default
     private List<TurnAction> moveHistory = new ArrayList<>();
 
     private boolean gameOver;

@@ -9,7 +9,7 @@ import java.util.List;
 
 @Getter
 @Setter
-public class Checkerboard {
+public class Checkerboard implements OpponentBoardView {
 
     private CellAction[][] board;
     private List<Ship> ships;
@@ -27,6 +27,7 @@ public class Checkerboard {
         this.ships.add(ship);
     }
 
+    @Override
     public CellAction getCell(int row, int col) {
         return board[row][col];
     }
@@ -39,5 +40,17 @@ public class Checkerboard {
         return ships.stream().anyMatch(ship -> !ship.isSunk());
     }
 
+    @Override
+    public boolean hasDamagedShip() {
+        for (int row = 0; row < GameConstant.BOARD_SIZE; row++) {
+            for (int col = 0; col < GameConstant.BOARD_SIZE; col++) {
+                if (board[row][col] == CellAction.HIT) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
 }

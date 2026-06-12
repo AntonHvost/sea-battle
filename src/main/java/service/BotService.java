@@ -1,4 +1,30 @@
 package service;
 
+import model.CellAction;
+import model.OpponentBoardView;
+import model.TurnAction;
+import strategy.FinishingStrategy;
+import strategy.ProbabilityStrategy;
+
 public class BotService {
+    private final ProbabilityStrategy huntingStrategy = new ProbabilityStrategy();
+    private final FinishingStrategy targetingStrategy = new FinishingStrategy();
+
+    public TurnAction nextShoot(OpponentBoardView board) {
+        Integer[] target;
+
+        if (board.hasDamagedShip()) {
+            target = targetingStrategy.nextShoot(board);
+            if (target != null) {
+                return createTurnAction(target);
+            }
+        }
+
+        target = huntingStrategy.nextShot(board);
+        return createTurnAction(target);
+    }
+
+    private TurnAction createTurnAction(Integer[] target) {
+        return new TurnAction(target[1], target[0], CellAction.EMPTY, null);
+    }
 }

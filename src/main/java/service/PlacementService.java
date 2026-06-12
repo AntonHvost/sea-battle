@@ -3,11 +3,7 @@ package service;
 import config.GameConstant;
 import model.*;
 
-import java.util.Map;
 import java.util.Random;
-
-import static util.RenderGameUtil.clearConsole;
-import static util.RenderGameUtil.printBoard;
 
 public class PlacementService {
     private final Random random = new Random();
@@ -23,7 +19,10 @@ public class PlacementService {
 
     public void placeShipsAuto(Checkerboard board) {
         GameConstant.INITIAL_SHIP_COUNT.entrySet().stream()
-                .sorted(Map.Entry.<ShipType, Integer>comparingByKey().reversed())
+                .sorted((first, second) -> Integer.compare(
+                        GameConstant.INITIAL_SHIP_SIZE.get(second.getKey()),
+                        GameConstant.INITIAL_SHIP_SIZE.get(first.getKey())
+                ))
                 .forEach(entry -> {
                     int shipSize = GameConstant.INITIAL_SHIP_SIZE.get(entry.getKey());
                     int shipCount = entry.getValue();
@@ -65,15 +64,18 @@ public class PlacementService {
 
         if(endRow >= GameConstant.BOARD_SIZE || endCol >= GameConstant.BOARD_SIZE) return false;
 
-        for(int i = 0; i < GameConstant.BOARD_SIZE; i++) {
-            for(int j = 0; j < GameConstant.BOARD_SIZE; j++) {
-                if(i >= 0 && i < GameConstant.BOARD_SIZE && j >= 0 && j < size) {
-                    if(board.getCell(row,col) != CellAction.EMPTY) {
-                        return false;
-                    }
+        for(int checkRow = row - 1; checkRow <= endRow + 1; checkRow++) {
+            for(int checkCol = col - 1; checkCol <= endCol + 1; checkCol++) {
+                if(checkRow >= 0
+                        && checkRow < GameConstant.BOARD_SIZE
+                        && checkCol >= 0
+                        && checkCol < GameConstant.BOARD_SIZE
+                        && board.getCell(checkRow, checkCol) != CellAction.EMPTY) {
+                    return false;
                 }
             }
         }
+
         return true;
     }
 }
