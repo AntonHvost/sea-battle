@@ -2,6 +2,9 @@ package ui.assets;
 
 import config.GameConstant;
 import facade.GameProcessingFacade;
+import ioc.annotiation.Component;
+import ioc.annotiation.Inject;
+import lombok.RequiredArgsConstructor;
 import model.Checkerboard;
 import model.Direction;
 import model.Player;
@@ -14,10 +17,12 @@ import java.util.Scanner;
 
 import static util.RenderGameUtil.*;
 
+@RequiredArgsConstructor(onConstructor_ = @Inject)
+@Component
 public class SetupBoardPart {
 
-    private final GameProcessingFacade gameProcessingFacade = new GameProcessingFacade();
-    private final BoardView boardView = new BoardView();
+    private final GameProcessingFacade gameProcessingFacade;
+    private final BoardView boardView;
 
     public void setupBoard(Player myPlayer, Scanner input) {
         Checkerboard emptyBoard = new Checkerboard();

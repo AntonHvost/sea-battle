@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import config.GameConstant;
+import ioc.annotiation.Component;
 import model.GameRecord;
 import model.GameState;
 import util.BoardUtil;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+@Component
 public class LogGameService {
 
 

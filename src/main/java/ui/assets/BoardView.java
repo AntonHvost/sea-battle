@@ -1,10 +1,13 @@
 package ui.assets;
 
 import config.GameConstant;
+import ioc.annotiation.Component;
 import model.CellAction;
 import model.Checkerboard;
 
+@Component
 public class BoardView {
+
     public void printBoard(Checkerboard myBoard, Checkerboard enemyBoard, String myNickname, String enemyNickname) {
         System.out.println("================================================================================");
         System.out.printf("  %-25s vs  %-25s%n", myNickname, enemyNickname);

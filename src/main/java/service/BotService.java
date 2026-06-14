@@ -1,11 +1,13 @@
 package service;
 
+import ioc.annotiation.Component;
 import model.CellAction;
 import model.OpponentBoardView;
 import model.TurnAction;
 import strategy.FinishingStrategy;
 import strategy.ProbabilityStrategy;
 
+@Component
 public class BotService {
     private final ProbabilityStrategy huntingStrategy = new ProbabilityStrategy();
     private final FinishingStrategy targetingStrategy = new FinishingStrategy();

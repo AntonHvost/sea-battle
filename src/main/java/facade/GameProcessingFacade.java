@@ -1,5 +1,8 @@
 package facade;
 
+import ioc.annotiation.Component;
+import ioc.annotiation.Inject;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import model.Checkerboard;
 import model.Direction;
@@ -8,10 +11,11 @@ import model.Player;
 import service.PlacementService;
 import service.ShootingService;
 
-@RequiredArgsConstructor
+@RequiredArgsConstructor(onConstructor_ =  @Inject)
+@Component
 public class GameProcessingFacade {
-    private final ShootingService shootingService = new ShootingService();
-    private final PlacementService placementService = new PlacementService();
+    private final ShootingService shootingService;
+    private final PlacementService placementService;
 
     public void placeAutoShips(Checkerboard board) {
         placementService.placeShipsAuto(board);

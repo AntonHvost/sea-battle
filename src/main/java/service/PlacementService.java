@@ -1,10 +1,12 @@
 package service;
 
 import config.GameConstant;
+import ioc.annotiation.Component;
 import model.*;
 
 import java.util.Random;
 
+@Component
 public class PlacementService {
     private final Random random = new Random();
 

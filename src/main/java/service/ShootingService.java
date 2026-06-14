@@ -1,13 +1,18 @@
 package service;
 
 import config.GameConstant;
+import ioc.annotiation.Component;
+import ioc.annotiation.Inject;
+import lombok.RequiredArgsConstructor;
 import model.*;
 
 import java.time.LocalDateTime;
 
+@RequiredArgsConstructor(onConstructor_ = @Inject)
+@Component
 public class ShootingService {
-    private final LogGameService logGameService = new LogGameService();
-    private final BotService botService = new BotService();
+    private final LogGameService logGameService;
+    private final BotService botService;
 
     public boolean processBotMove(GameState gameState, Player botPlayer) {
         Checkerboard targetBoard = gameState.getOpponentBoard(botPlayer);

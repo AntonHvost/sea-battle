@@ -1,6 +1,9 @@
 package ui;
 
 import facade.GameProcessingFacade;
+import ioc.annotiation.Component;
+import ioc.annotiation.Inject;
+import lombok.RequiredArgsConstructor;
 import model.GameState;
 import model.Player;
 import model.PlayerType;
@@ -15,12 +18,14 @@ import java.util.Scanner;
 
 import static util.RenderGameUtil.*;
 
+@Component
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 public class SingleGameMenu {
     private final Scanner input = new Scanner(System.in);
-    private final GameProcessingFacade gameProcessingFacade = new GameProcessingFacade();
-    private final LogGameService logGameService = new LogGameService();
-    private final SetupBoardPart setupBoardPart = new SetupBoardPart();
-    private final BoardView boardView = new BoardView();
+    private final GameProcessingFacade gameProcessingFacade;
+    private final LogGameService logGameService;
+    private final SetupBoardPart setupBoardPart;
+    private final BoardView boardView;
 
     public void initializeGame(Player myPlayer, Player botPlayer) {
         gameProcessingFacade.placeAutoShips(botPlayer.getCheckerboard());
