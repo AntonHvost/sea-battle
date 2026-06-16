@@ -1,4 +1,4 @@
-package model;
+package domain.enums;
 
 public enum ShipType {
     SIX_CELL,

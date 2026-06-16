@@ -1,4 +1,4 @@
-package model;
+package domain.enums;
 
 public enum CellAction {
     EMPTY,

@@ -1,9 +1,9 @@
 package service;
 
 import ioc.annotiation.Component;
-import model.CellAction;
-import model.OpponentBoardView;
-import model.TurnAction;
+import domain.enums.CellAction;
+import domain.OpponentBoardView;
+import domain.model.TurnAction;
 import strategy.FinishingStrategy;
 import strategy.ProbabilityStrategy;
 

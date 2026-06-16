@@ -2,12 +2,11 @@ package facade;
 
 import ioc.annotiation.Component;
 import ioc.annotiation.Inject;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
-import model.Checkerboard;
-import model.Direction;
-import model.GameState;
-import model.Player;
+import domain.model.Checkerboard;
+import domain.enums.Direction;
+import domain.model.GameState;
+import domain.model.Player;
 import service.PlacementService;
 import service.ShootingService;
 

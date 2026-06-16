@@ -1,8 +1,8 @@
 package strategy;
 
 import config.GameConstant;
-import model.CellAction;
-import model.OpponentBoardView;
+import domain.enums.CellAction;
+import domain.OpponentBoardView;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

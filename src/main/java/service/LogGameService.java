@@ -5,8 +5,8 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import config.GameConstant;
 import ioc.annotiation.Component;
-import model.GameRecord;
-import model.GameState;
+import domain.model.GameRecord;
+import domain.model.GameState;
 import util.BoardUtil;
 
 import java.io.IOException;

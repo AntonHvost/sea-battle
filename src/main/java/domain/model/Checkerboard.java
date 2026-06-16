@@ -1,6 +1,8 @@
-package model;
+package domain.model;
 
 import config.GameConstant;
+import domain.enums.CellAction;
+import domain.OpponentBoardView;
 import lombok.Getter;
 import lombok.Setter;
 

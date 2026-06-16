@@ -1,10 +1,10 @@
-package ui;
+package ui.menu;
 
 import ioc.annotiation.Component;
 import ioc.annotiation.Inject;
 import lombok.RequiredArgsConstructor;
-import model.GameRecord;
-import model.TurnAction;
+import domain.model.GameRecord;
+import domain.model.TurnAction;
 import service.LogGameService;
 
 import java.util.List;

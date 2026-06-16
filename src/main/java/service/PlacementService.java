@@ -1,8 +1,11 @@
 package service;
 
 import config.GameConstant;
+import domain.enums.CellAction;
+import domain.enums.Direction;
+import domain.model.Checkerboard;
+import domain.model.Ship;
 import ioc.annotiation.Component;
-import model.*;
 
 import java.util.Random;
 
@@ -54,7 +57,7 @@ public class PlacementService {
 
         for(int i = ship.getStartRow(); i <= endRow; i++) {
             for(int j = ship.getStartCol(); j <= endCol; j++) {
-                board.setCell(i,j,CellAction.SHIP);
+                board.setCell(i,j, CellAction.SHIP);
             }
         }
         board.addShip(ship);

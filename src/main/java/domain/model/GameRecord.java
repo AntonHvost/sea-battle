@@ -1,5 +1,6 @@
-package model;
+package domain.model;
 
+import domain.enums.CellAction;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

@@ -1,25 +1,25 @@
-package ui.assets;
+package ui.view;
 
 import config.GameConstant;
 import facade.GameProcessingFacade;
 import ioc.annotiation.Component;
 import ioc.annotiation.Inject;
 import lombok.RequiredArgsConstructor;
-import model.Checkerboard;
-import model.Direction;
-import model.Player;
-import model.ShipType;
+import domain.model.Checkerboard;
+import domain.enums.Direction;
+import domain.model.Player;
+import domain.enums.ShipType;
 import util.ParseUtil;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
 
-import static util.RenderGameUtil.*;
+import static util.ConsoleUtil.*;
 
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 @Component
-public class SetupBoardPart {
+public class SetupBoardView {
 
     private final GameProcessingFacade gameProcessingFacade;
     private final BoardView boardView;

@@ -1,6 +1,6 @@
 package config;
 
-import model.ShipType;
+import domain.enums.ShipType;
 
 import java.nio.file.Path;
 import java.util.Map;

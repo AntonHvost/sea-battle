@@ -1,8 +1,8 @@
 package util;
 
 import config.GameConstant;
-import model.Direction;
-import model.ShipType;
+import domain.enums.Direction;
+import domain.enums.ShipType;
 
 import java.util.Map;
 

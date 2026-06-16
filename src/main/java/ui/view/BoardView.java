@@ -1,9 +1,9 @@
-package ui.assets;
+package ui.view;
 
 import config.GameConstant;
 import ioc.annotiation.Component;
-import model.CellAction;
-import model.Checkerboard;
+import domain.enums.CellAction;
+import domain.model.Checkerboard;
 
 @Component
 public class BoardView {

@@ -1,8 +1,7 @@
-package model;
+package domain.model;
 
+import domain.enums.Direction;
 import lombok.*;
-
-import java.util.List;
 
 @Getter
 @Setter

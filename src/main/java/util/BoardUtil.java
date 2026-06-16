@@ -1,8 +1,8 @@
 package util;
 
 import config.GameConstant;
-import model.CellAction;
-import model.Checkerboard;
+import domain.enums.CellAction;
+import domain.model.Checkerboard;
 
 public final class BoardUtil {
     private BoardUtil() {

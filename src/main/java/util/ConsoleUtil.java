@@ -1,12 +1,8 @@
 package util;
 
-import config.GameConstant;
-import model.CellAction;
-import model.Checkerboard;
-
 import java.util.Scanner;
 
-public class RenderGameUtil {
+public class ConsoleUtil {
     public static void clearConsole() {
         try {
             if(System.getProperty("os.name").contains("Windows")) {

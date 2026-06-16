@@ -1,5 +1,6 @@
-package model;
+package domain.model;
 
+import domain.enums.CellAction;
 import lombok.*;
 
 import java.time.LocalDateTime;

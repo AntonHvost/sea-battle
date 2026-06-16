@@ -1,10 +1,12 @@
 package service;
 
 import config.GameConstant;
+import domain.enums.CellAction;
+import domain.enums.Direction;
+import domain.model.*;
 import ioc.annotiation.Component;
 import ioc.annotiation.Inject;
 import lombok.RequiredArgsConstructor;
-import model.*;
 
 import java.time.LocalDateTime;
 

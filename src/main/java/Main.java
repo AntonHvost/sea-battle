@@ -1,15 +1,16 @@
 import config.GameConstant;
 import facade.GameProcessingFacade;
 import ioc.DiContainer;
-import model.Checkerboard;
-import model.Player;
-import model.PlayerType;
-import network.NetworkGameSession;
+import domain.model.Checkerboard;
+import domain.model.Player;
+import domain.model.PlayerType;
 import service.*;
-import ui.AdminMenu;
-import ui.SingleGameMenu;
-import ui.assets.BoardView;
-import ui.assets.SetupBoardPart;
+import ui.menu.AdminMenu;
+import ui.menu.MultiGameMenu;
+import ui.menu.SingleGameMenu;
+import ui.view.BoardView;
+import ui.view.ConsoleGameView;
+import ui.view.SetupBoardView;
 import util.StringValidate;
 
 import java.util.ArrayList;
@@ -31,20 +32,20 @@ public class Main {
                 GameProcessingFacade.class,
                 SingleGameMenu.class,
                 AdminMenu.class,
-                NetworkGameSession.class,
-                SetupBoardPart.class,
-                BoardView.class
+                SetupBoardView.class,
+                BoardView.class,
+                MultiGameMenu.class,
+                ConsoleGameView.class
         ));
 
-        SingleGameMenu gameMenu = diContainer.initBean(SingleGameMenu.class);
+        SingleGameMenu singleGameMenu = diContainer.initBean(SingleGameMenu.class);
+        MultiGameMenu multiGameMenu = diContainer.initBean(MultiGameMenu.class);
         AdminMenu adminMenu = diContainer.initBean(AdminMenu.class);
-
-        NetworkGameSession networkGameSession = diContainer.initBean(NetworkGameSession.class);
 
         System.out.println("Йо хо-хо! Приветствуем в Морском бое");
         String username = StringValidate.validateUsername(input);
 
-        if(username.toLowerCase().equals(GameConstant.SECRET_WORD.toLowerCase())) {
+        if(username.equalsIgnoreCase(GameConstant.SECRET_WORD.toLowerCase())) {
             adminMenu.init(input);
         }
 
@@ -72,19 +73,19 @@ public class Main {
                             .type(PlayerType.BOT)
                             .checkerboard(new Checkerboard())
                             .build();
-                    gameMenu.initializeGame(myPlayer, enemyPlayer);
+                    singleGameMenu.startGame(myPlayer, enemyPlayer);
                     break;
                 case "2":
                     myPlayer.setType(PlayerType.HUMAN);
-                    networkGameSession.startHost(input, myPlayer);
+                    multiGameMenu.startHost(input,myPlayer);
                     break;
                 case "3":
-                    networkGameSession.startClient(input, myPlayer);
+                    multiGameMenu.startClient(input,myPlayer);
                     break;
                 case "0":
                     return;
                 default:
-                    System.out.println("Unknown menu item.");
+                    System.out.println("Неккоректный пункт меню!");
             }
         }
     }

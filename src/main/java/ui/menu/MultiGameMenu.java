@@ -1,42 +1,38 @@
-package network;
+package ui.menu;
 
+import domain.enums.CellAction;
+import domain.model.*;
 import facade.GameProcessingFacade;
 import ioc.annotiation.Component;
-import ioc.annotiation.Inject;
 import lombok.RequiredArgsConstructor;
-import model.CellAction;
-import model.Checkerboard;
-import model.GameState;
-import model.Player;
-import model.PlayerType;
-import model.TurnAction;
+import network.*;
 import service.LogGameService;
-import ui.assets.BoardView;
-import ui.assets.SetupBoardPart;
+import ui.GameViewInterface;
+import ui.view.SetupBoardView;
 import util.BoardUtil;
+import util.ConsoleUtil;
 import util.ParseUtil;
-import util.RenderGameUtil;
 
 import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.Scanner;
 
 @Component
-@RequiredArgsConstructor(onConstructor_ =  @Inject)
-public class NetworkGameSession {
+@RequiredArgsConstructor
+public class MultiGameMenu {
     private final GameProcessingFacade gameProcessingFacade;
     private final LogGameService logGameService;
-    private final SetupBoardPart setupBoardPart;
-    private final BoardView boardView;
+    private final SetupBoardView setupBoardView;
+    private final GameViewInterface consoleGameView;
 
     public void startHost(Scanner input, Player localPlayer) {
-        System.out.print("WebSocket port (default 8080): ");
+        System.out.print("WebSocket порт (по умолчанию 8080): ");
         String portInput = input.nextLine().trim();
         int port = portInput.isEmpty() ? 8080 : Integer.parseInt(portInput);
+        System.out.println("Ожидаем другого игрока (адрес подключения: ws://localhost:" + port + ")");
 
         SeaBattleWebSocketServer server = new SeaBattleWebSocketServer(port);
         server.start();
-        System.out.println("Waiting for another player on ws://localhost:" + port);
         MessageChannel channel = server.waitForChannel();
 
         try {
@@ -51,7 +47,7 @@ public class NetworkGameSession {
     }
 
     public void startClient(Scanner input, Player localPlayer) {
-        System.out.print("Server URI (default ws://localhost:8080): ");
+        System.out.print("URI сервера (по умолчанию ws://localhost:8080): ");
         String uriInput = input.nextLine().trim();
         URI uri = URI.create(uriInput.isEmpty() ? "ws://localhost:8080" : uriInput);
 
@@ -60,11 +56,8 @@ public class NetworkGameSession {
         MessageChannel channel = client.waitForChannel();
 
         String role = client.waitForRole();
-        System.out.println("Connected to " + uri);
-        System.out.println("Role: " + role);
 
         if("OBSERVER".equals(role)) {
-            System.out.println("Setting up observer");
             localPlayer.setType(PlayerType.OBSERVER);
             stream(channel);
         } else if("PLAYER".equals(role)) {
@@ -89,11 +82,12 @@ public class NetworkGameSession {
                 .checkerboard(new Checkerboard())
                 .build();
 
-        setupBoardPart.setupBoard(localPlayer, input);
+        setupBoardView.setupBoard(localPlayer, input);
 
-        channel.send(WsMessage.setup(localPlayer.getUsername(), BoardUtil.copyCells(BoardUtil.createPublicView(localPlayer.getCheckerboard()))));
-        System.out.println("Ждём расстановку кораблей оппонента...");
-        RenderGameUtil.clearConsole();
+        channel.send(WsMessage.setup(localPlayer.getUsername(),
+                BoardUtil.copyCells(BoardUtil.createPublicView(localPlayer.getCheckerboard()))));
+        consoleGameView.showWaitingOpponent();
+        ConsoleUtil.clearConsole();
         WsMessage setupMessage = waitFor(channel, WsMessageType.SETUP);
 
         GameState state = GameState.builder()
@@ -112,13 +106,13 @@ public class NetworkGameSession {
         }
 
         boolean myTurn = state.getCurPlayer() == localPlayer;
-        while (!state.isGameOver()) {
-             boardView.printBoard(localPlayer.getCheckerboard(), remotePlayer.getCheckerboard(), localPlayer.getUsername(), remotePlayer.getUsername());
+        consoleGameView.renderBoard(localPlayer.getCheckerboard(), remotePlayer.getCheckerboard(), localPlayer.getUsername(), remotePlayer.getUsername());
 
+        while (!state.isGameOver()) {
             if (myTurn) {
                 myTurn = processLocalShot(input, channel, state, localPlayer, remotePlayer);
             } else {
-                System.out.println("Ожидание хода оппонента...");
+                consoleGameView.showWaitingForTurn();
                 myTurn = processRemoteMessage(channel, state, localPlayer, remotePlayer);
             }
             processBroadcast(state, channel);
@@ -126,8 +120,9 @@ public class NetworkGameSession {
 
         state.setEndTime(LocalDateTime.now());
         logGameService.save(state, "WEBSOCKET");
-        System.out.println("Победитель: " + state.getWinner().getUsername());
-        System.out.println("Игра сохранена.");
+
+        consoleGameView.showWinner(state.getWinner().getUsername());
+        consoleGameView.showGameSaved();
     }
 
     private void stream(MessageChannel channel) {
@@ -137,15 +132,13 @@ public class NetworkGameSession {
         String p1Name = null;
         String p2Name = null;
 
-
-
-        System.out.println("Режим наблюдателя: загрузка текущей игры...");
+        consoleGameView.showObserverMode();
 
         while (true) {
             WsMessage stateMessage = channel.take();
 
             if(stateMessage.getType() == WsMessageType.DISCONNECT) {
-                System.out.println("Вы отключены от игры");
+                consoleGameView.showDisconnected();
                 break;
             }
 
@@ -156,11 +149,11 @@ public class NetworkGameSession {
                 if(stateMessage.getOpponentBoard() != null) {
                     BoardUtil.replaceCells(board2, stateMessage.getOpponentBoard());
                 }
-                boardView.printBoard(board1, board2, p1Name, p2Name);
+
+                consoleGameView.renderBoard(board1,board2, p1Name, p2Name);
 
                 if(Boolean.TRUE.equals(stateMessage.getGameOver())) {
-                    System.out.println("\n===GameOver===\n");
-                    System.out.println("Winner: " + stateMessage.getWinnerName());
+                    consoleGameView.showWinner(stateMessage.getWinnerName());
                     break;
                 }
             }
@@ -183,8 +176,9 @@ public class NetworkGameSession {
 
         TurnAction turn = new TurnAction(localPlayer.getUsername(), coords[1], coords[0], resultMessage.getResult(), LocalDateTime.now());
         state.addMove(turn);
-        RenderGameUtil.clearConsole();
-        System.out.println("Результат: " + resultMessage.getResult());
+        ConsoleUtil.clearConsole();
+
+        consoleGameView.showShotResult(resultMessage.getResult().name());
 
         if (Boolean.TRUE.equals(resultMessage.getGameOver())) {
             finishGame(state, localPlayer, remotePlayer, resultMessage.getWinnerName());
@@ -223,10 +217,12 @@ public class NetworkGameSession {
                 state.isGameOver(),
                 state.getWinner() == null ? null : state.getWinner().getUsername()
         ));
-        System.out.printf("%s выстрелил в %s: %s%n",
+
+        consoleGameView.showOpponentShot(
                 remotePlayer.getUsername(),
                 ParseUtil.formatCoordinates(message.getRow(), message.getCol()),
-                move.getResult());
+                move.getResult()
+        );
 
         if (state.isGameOver()) {
             return false;
@@ -244,6 +240,16 @@ public class NetworkGameSession {
         }
     }
 
+    private void processBroadcast(GameState state, MessageChannel channel) {
+        channel.send(WsMessage.stateUpdate(
+                state.getCurPlayer().getUsername(),
+                BoardUtil.copyCells(BoardUtil.createPublicView(state.getPlayer1().getCheckerboard())),
+                BoardUtil.copyCells(BoardUtil.createPublicView(state.getPlayer2().getCheckerboard())),
+                state.isGameOver(),
+                state.getWinner() == null ? null : state.getWinner().getUsername()
+        ));
+    }
+
     private WsMessage waitFor(MessageChannel channel, WsMessageType expectedType) {
         while (true) {
             WsMessage message = channel.take();
@@ -257,31 +263,6 @@ public class NetworkGameSession {
     }
 
     private int[] readShot(Scanner input, Checkerboard enemyBoard) {
-        while (true) {
-            System.out.println("Введите координаты атаки: БУКВА ЧИСЛО (A 1)");
-            int[] coords = ParseUtil.parseCoordinates(input.nextLine());
-            if (coords == null) {
-                System.out.println("Некорректные координаты.");
-                continue;
-            }
-
-            CellAction cell = enemyBoard.getCell(coords[0], coords[1]);
-            if (cell == CellAction.MISS || cell == CellAction.HIT || cell == CellAction.SUNK) {
-                System.out.println("Вы уже стреляли в данную клетку.");
-                continue;
-            }
-
-            return coords;
-        }
-    }
-
-    private void processBroadcast(GameState state, MessageChannel channel) {
-        channel.send(WsMessage.stateUpdate(
-                state.getCurPlayer().getUsername(),
-                BoardUtil.copyCells(BoardUtil.createPublicView(state.getPlayer1().getCheckerboard())),
-                BoardUtil.copyCells(BoardUtil.createPublicView(state.getPlayer2().getCheckerboard())),
-                state.isGameOver(),
-                state.getWinner() == null ? null : state.getWinner().getUsername()
-        ));
+        return consoleGameView.inputAndValidateShoot(enemyBoard, input);
     }
 }

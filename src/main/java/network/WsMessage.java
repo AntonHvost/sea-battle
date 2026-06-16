@@ -3,7 +3,7 @@ package network;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import model.CellAction;
+import domain.enums.CellAction;
 
 @Getter
 @Setter
