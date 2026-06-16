@@ -20,7 +20,7 @@ public class BoardView {
 
         for (int row = 0; row < GameConstant.BOARD_SIZE; row++) {
             String myRow = boardFormater(row, myBoard, true);
-            String rowEnemy = boardFormater(row, enemyBoard, true);
+            String rowEnemy = boardFormater(row, enemyBoard, false);
 
             String rowNumber = String.format("%2d", row + 1);
             System.out.printf("%s %s   |   %s %s%n", rowNumber, myRow, rowNumber, rowEnemy);
