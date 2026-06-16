@@ -34,8 +34,8 @@ public class Main {
                 AdminMenu.class,
                 SetupBoardView.class,
                 BoardView.class,
-                MultiGameMenu.class,
-                ConsoleGameView.class
+                ConsoleGameView.class,
+                MultiGameMenu.class
         ));
 
         SingleGameMenu singleGameMenu = diContainer.initBean(SingleGameMenu.class);

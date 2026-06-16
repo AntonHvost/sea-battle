@@ -74,7 +74,7 @@ public class ConsoleGameView implements GameViewInterface {
             String player1Name,
             String player2Name
     ) {
-        boardView.printBoard(player1Checkerboard,player2Checkerboard,player1Name,player2Name);
+        boardView.printBoard(player1Checkerboard.getBoard(),player2Checkerboard.getBoard(),player1Name,player2Name);
     }
 
     @Override
@@ -84,7 +84,7 @@ public class ConsoleGameView implements GameViewInterface {
             String player1Name,
             String player2Name
     ) {
-        boardView.printBoard(player1Checkerboard,player2Checkerboard,player1Name,player2Name);
+        boardView.printBoard(player1Checkerboard.getBoard(),player2Checkerboard.getBoard(),player1Name,player2Name);
     }
 
     @Override

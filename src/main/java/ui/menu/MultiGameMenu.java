@@ -4,6 +4,7 @@ import domain.enums.CellAction;
 import domain.model.*;
 import facade.GameProcessingFacade;
 import ioc.annotiation.Component;
+import ioc.annotiation.Inject;
 import lombok.RequiredArgsConstructor;
 import network.*;
 import service.LogGameService;
@@ -18,7 +19,7 @@ import java.time.LocalDateTime;
 import java.util.Scanner;
 
 @Component
-@RequiredArgsConstructor
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 public class MultiGameMenu {
     private final GameProcessingFacade gameProcessingFacade;
     private final LogGameService logGameService;

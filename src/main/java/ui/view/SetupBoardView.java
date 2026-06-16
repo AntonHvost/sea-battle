@@ -39,7 +39,7 @@ public class SetupBoardView {
             case "2":
                 gameProcessingFacade.placeAutoShips(myPlayer.getCheckerboard());
                 clearConsole();
-                boardView.printBoard(myPlayer.getCheckerboard(), emptyBoard, myPlayer.getUsername(), "Opponent");
+                boardView.printBoard(myPlayer.getCheckerboard().getBoard(), emptyBoard.getBoard(), myPlayer.getUsername(), "Opponent");
                 break;
             default:
                 System.out.println("Неверный ввод!");
@@ -53,7 +53,7 @@ public class SetupBoardView {
 
         do {
             clearConsole();
-            boardView.printBoard(myPlayer.getCheckerboard(),opponentBoard, myPlayer.getUsername(),"Opponent");
+            boardView.printBoard(myPlayer.getCheckerboard().getBoard(),opponentBoard.getBoard(), myPlayer.getUsername(),"Opponent");
             printRemainingShipsStatus(remainingShips);
 
             System.out.println("Введите команду формата: БУКВА ЧИСЛО НАПРАВЛЕНИЕ ТИП КОРАБЛЯ (A 1 H SIX_CELL)");
@@ -107,7 +107,7 @@ public class SetupBoardView {
         } while(remainingShips.values().stream().mapToInt(Integer::intValue).sum() > 0);
 
         clearConsole();
-        boardView.printBoard(myPlayer.getCheckerboard(),opponentBoard, myPlayer.getUsername(),"Opponent");
+        boardView.printBoard(myPlayer.getCheckerboard().getBoard(),opponentBoard.getBoard(), myPlayer.getUsername(),"Opponent");
         System.out.println("Все корабли успешно расставлены!");
         waitBeforeContinue();
     }

@@ -42,7 +42,7 @@ public class SeaBattleWebSocketClient extends WebSocketClient {
             return role;
         } catch (Exception e) {
             Thread.currentThread().interrupt();
-            throw new RuntimeException("Interrupted while connecting to server", e);
+            throw new RuntimeException("Ошибка при подключении к серверу", e);
         }
     }
 

@@ -33,8 +33,25 @@ public class DiContainer {
             return (T) instances.get(clazz);
         }
 
-        Class<?> implClass = null;
-        for(Class<?> c : classes.values()) {
+        Class<?> implClass = clazz;
+
+        if(clazz.isInterface()) {
+            for(Class<?> candidate : classes.values()) {
+                if(clazz.isAssignableFrom(candidate)) {
+                    implClass = candidate;
+                    break;
+                }
+            }
+
+            if(implClass == clazz) {
+                throw new IllegalArgumentException(
+                        "Не найдена реализация для интерфейса " + clazz.getSimpleName()
+                );
+            }
+
+        }
+
+        /*for(Class<?> c : classes.values()) {
             if(c.isAssignableFrom(clazz)) {
                 implClass = c;
                 break;
@@ -43,12 +60,12 @@ public class DiContainer {
 
         if(implClass == null) {
             throw new IllegalArgumentException("Не удалось провести имплементацию для " + clazz.getSimpleName());
-        }
+        }*/
 
-        T instance = createInstance(clazz);
+        Object instance = createInstance(implClass);
         instances.put(clazz, instance);
 
-        return instance;
+        return (T) instance;
 
 
     }
@@ -96,7 +113,7 @@ public class DiContainer {
             return emptyConstructor;
         }
 
-        throw new RuntimeException("Нет подходящих конструкторов");
+        throw new RuntimeException("Нет подходящих конструкторов для " + clazz.getSimpleName());
     }
 
 }

@@ -8,7 +8,7 @@ import domain.model.Checkerboard;
 @Component
 public class BoardView {
 
-    public void printBoard(Checkerboard myBoard, Checkerboard enemyBoard, String myNickname, String enemyNickname) {
+    public void printBoard(CellAction[][] myBoard, CellAction[][] enemyBoard, String myNickname, String enemyNickname) {
         System.out.println("================================================================================");
         System.out.printf("  %-25s vs  %-25s%n", myNickname, enemyNickname);
         System.out.println("================================================================================");
@@ -20,7 +20,7 @@ public class BoardView {
 
         for (int row = 0; row < GameConstant.BOARD_SIZE; row++) {
             String myRow = boardFormater(row, myBoard, true);
-            String rowEnemy = boardFormater(row, enemyBoard, false);
+            String rowEnemy = boardFormater(row, enemyBoard, true);
 
             String rowNumber = String.format("%2d", row + 1);
             System.out.printf("%s %s   |   %s %s%n", rowNumber, myRow, rowNumber, rowEnemy);
@@ -30,28 +30,22 @@ public class BoardView {
         System.out.println("================================================================================");
     }
 
-    private String boardFormater(int rowIndex, Checkerboard board, boolean showShips) {
+    private String boardFormater(int rowIndex, CellAction[][] board, boolean showShips) {
         StringBuilder sb = new StringBuilder();
         for (int col = 0; col < GameConstant.BOARD_SIZE; col++) {
-            CellAction state = board.getCell(rowIndex, col);
-            sb.append(getSymbol(state, showShips) + " ");
+            CellAction state = board[rowIndex][col];
+            sb.append(getSymbol(state, showShips)).append(" ");
         }
         return sb.toString().trim();
     }
 
     private String getSymbol(CellAction state, boolean showShips) {
-        switch (state) {
-            case EMPTY:
-                return GameConstant.SYMBOL_WATER;
-            case HIT:
-            case SUNK:
-                return GameConstant.SYMBOL_HIT;
-            case MISS:
-                return GameConstant.SYMBOL_MISS;
-            case SHIP:
-                return showShips ? GameConstant.SYMBOL_SHIP : GameConstant.SYMBOL_WATER;
-            default:
-                return "?";
-        }
+        return switch (state) {
+            case EMPTY -> GameConstant.SYMBOL_WATER;
+            case HIT, SUNK -> GameConstant.SYMBOL_HIT;
+            case MISS -> GameConstant.SYMBOL_MISS;
+            case SHIP -> showShips ? GameConstant.SYMBOL_SHIP : GameConstant.SYMBOL_WATER;
+            default -> "?";
+        };
     }
 }

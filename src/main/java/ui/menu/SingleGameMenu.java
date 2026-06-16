@@ -77,15 +77,7 @@ public class SingleGameMenu {
     }
 
     private void processHumanTurn(GameState state, Player curPlayer) {
-        System.out.println("Введите координаты атаки формата: БУКВА ЧИСЛО (A 1)");
-
-        String command = input.nextLine().trim().toUpperCase();
-        int[] coords = consoleGameView.inputAndValidateShoot(state.getCurPlayer().getCheckerboard(), input);
-        if (coords == null) {
-            System.out.println("Некорректные координаты!");
-            waitForEnter(input);
-            return;
-        }
+        int[] coords = consoleGameView.inputAndValidateShoot(state.getPlayer2().getCheckerboard(), input);
 
         boolean playAgain = gameProcessingFacade.processMove(state, coords[0], coords[1], curPlayer);
         if (!playAgain) {

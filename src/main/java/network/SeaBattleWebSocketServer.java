@@ -22,7 +22,7 @@ public class SeaBattleWebSocketServer extends WebSocketServer {
             return channel;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new RuntimeException("Interrupted while waiting for player", e);
+            throw new RuntimeException("Ошибка при ожидании игрока", e);
         }
     }
 

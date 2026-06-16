@@ -52,7 +52,7 @@ public abstract class MessageChannel {
             try {
                 messageChannel.sendRaw(rawMessage);
             } catch (Exception e) {
-                System.err.println("Failed to send websocket message: " + e.getMessage());
+                System.err.println("Ошибка отправки сообщения: " + e.getMessage());
             }
         }
     }
@@ -61,7 +61,7 @@ public abstract class MessageChannel {
         try {
             incomingMessages.add(objectMapper.readValue(rawMessage, WsMessage.class));
         } catch (JsonProcessingException e) {
-            incomingMessages.add(WsMessage.disconnect("Invalid message received"));
+            incomingMessages.add(WsMessage.disconnect("Ошибка доставки сообщения"));
         }
     }
 
